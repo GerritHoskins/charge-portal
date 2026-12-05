@@ -3,7 +3,7 @@
 ## Status
 Current step: follow-up "live Claude drafter test" in Review on branch `feat/triage-live-drafter-test`. WP-00..WP-10 were pushed and merged into main through PR #6 (`2ffe207`, 2026-10-25).
 Completed steps: WP-00, WP-01, WP-02, WP-03, WP-04, WP-05, WP-06, WP-07, WP-08, WP-09, WP-10
-Next step: human review of the live drafter test change. An actual live run (`npm run test:live -w @charge-portal/triage` with `ANTHROPIC_API_KEY` set) costs money and needs the human's go-ahead; until it passes, ADR 0010's non-forced `tool_choice` path stays unverified. Shop product budget: resolved by storefront WP-28 (PR #7). Still open from WP-10: duplicate `@charge-portal/fault-taxonomy` dependency entry, `TELEMETRY_INTERVAL_MS` missing from `services/triage/README.md`.
+Next step: human review of the live drafter test change. An actual live run (`npm run test:live -w @charge-portal/triage` with `ANTHROPIC_API_KEY` set) costs money and needs the human's go-ahead; until it passes, ADR 0010's non-forced `tool_choice` path stays unverified. Shop product budget: resolved by storefront WP-28 (PR #7). WP-10 follow-ups closed: the duplicate `@charge-portal/fault-taxonomy` dependency entry was removed in `7492b99`; `TELEMETRY_INTERVAL_MS` is now in `services/triage/README.md`.
 
 ## Decisions
 - 2026-10-28: Correction to the 2026-10-25 budget entry below: clean builds show the accepted storefront commit `f0de55a` at 128.044 KB, which passes the 128.045 KB budget (and passed CI); the failure arrived with this PR #6 merge (`2ffe207`, 128.243 KB: two triage routes in the shared entry chunk plus the triage nav link). Storefront WP-28 (PR #7) fixed it without a threshold change. The original entry is kept as written.
