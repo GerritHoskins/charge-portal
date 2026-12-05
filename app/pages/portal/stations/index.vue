@@ -1,8 +1,16 @@
 <script setup lang="ts">
 import type { Station, StationStatus } from '#shared/contracts/station'
 import type { StationState } from '#shared/contracts/triage'
+import liveDe from '~~/i18n/scoped/stations-live.de.json'
+import liveEn from '~~/i18n/scoped/stations-live.en.json'
 
-const { t } = useI18n()
+// `stations.live.*` is not in the global locale the shop downloads (WP-29). Other `stations.*` keys fall back
+// to the global scope; a local scope inherits the root's warning switches and ignores them as options, so they
+// are turned off here (a key missing globally too is still reported by the root).
+const i18n = useI18n({ useScope: 'local', messages: { de: liveDe, en: liveEn } })
+i18n.missingWarn = false
+i18n.fallbackWarn = false
+const { t } = i18n
 useHead({ title: () => t('stations.title') })
 
 const fmt = useFormatters()

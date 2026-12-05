@@ -1,0 +1,14 @@
+{
+  "stations": {
+      "live": {
+        "attention": "Handlungsbedarf",
+        "state": { "ok": "In Ordnung", "degraded": "Eingeschränkt", "needs-visit": "Serviceeinsatz nötig", "offline": "Keine Verbindung" },
+        "alert": { "site_visit_fault": "Aktive Störung erfordert einen Serviceeinsatz", "recurring_fault": "Störung tritt wiederholt auf", "sustained_overheating": "Dauerhafte Überhitzung", "degraded_fault": "Störung mit eingeschränktem Betrieb", "high_temperature": "Erhöhte Temperatur", "offline": "Station meldet sich nicht mehr" },
+        "tickets": "Tickets zu {station}",
+        "loading": "Wird geladen …",
+        "unknown": "Nicht gemeldet",
+        "unavailableCell": "Nicht verfügbar",
+        "unavailable": "Der Live-Zustand ist derzeit nicht verfügbar. Die Stationsdaten sind davon nicht betroffen."
+      }
+  }
+}

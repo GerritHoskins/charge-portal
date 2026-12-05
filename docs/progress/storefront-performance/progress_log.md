@@ -1,11 +1,12 @@
 # Storefront Performance Progress
 
 ## Status
-Current step: None in progress; WP-28 Done (human accepted 2026-10-26)
+Current step: WP-29 in Review (implementation and local checks complete 2026-12-05; committed and PR opened on human authorization)
 Completed steps: WP-00, WP-01, WP-02, WP-03, WP-04, WP-05, WP-06, WP-07, WP-08, WP-09, WP-10, WP-11, WP-12, WP-13, WP-14, WP-15, WP-16, WP-17, WP-18, WP-19, WP-20, WP-21, WP-22, WP-23, WP-24, WP-25, WP-25a, WP-25b, WP-25c, WP-25d, WP-26, WP-28
-Next step: WP-29 is Ready (keep portal-only translations out of the shop locale payload; fixes the CCS listing LCP gate failure on main). Its 4,400 B payload cap is proposed and needs human confirmation when the package starts. WP-25 stays Done; WP-27 remains optional/deferred, not implemented or marked Done.
+Next step: human review of the WP-29 PR; Linux PR CI `lighthouse:shop` is the authoritative LCP evidence. WP-25 stays Done; WP-27 remains optional/deferred, not implemented or marked Done.
 
 ## Decisions
+- 2026-12-05: Human confirmed the 4,400 B cap for the shop's production `de`/`en` locale body (`/_i18n/<hash>/<locale>/messages.json`) at the start of WP-29.
 - 2026-10-26: Human chose option 1 of the CCS listing LCP diagnosis (code-side: move `triage.*` and `stations.live.*` out of the global locale) and asked for WP-29 to be added. Compression of `/_i18n/**` (option 2) and a re-baselined CCS gate (option 3) were not chosen. The proposed 4,400 B cap on the shop's locale body is not yet confirmed.
 - 2026-10-26: Human accepted WP-28 (merged as PR #7, `1243c22`) with the shop Lighthouse CCS listing LCP failure recorded as a separate limitation that predates WP-28; the CCS A/B shows no WP-28 effect. The CCS LCP is a separate open issue; no threshold, budget or Lighthouse-config change is made or implied.
 - 2026-10-18: Human declined the proposed `playwright.config.ts` worker override and explicitly
@@ -2047,8 +2048,35 @@ Notes: medians from `.lighthouseci/` (portal) and `.lighthouseci-shop/` (shop) r
   115.949 of 119.5 KB; all routes pass.
 - No product code, threshold, budget or config changed. Raw reports stayed in a session scratch directory (not in the repo).
 
-## WP-29 — Keep portal-only translations out of the shop locale (Ready; 2026-10-26)
+## WP-29 — Keep portal-only translations out of the shop locale (Review; 2026-12-05)
 - Package `docs/instructions/storefront-performance/packages/WP-29-shop-locale-scope.md` added on
   branch `docs/wp-29-shop-locale-scope` from `origin/main` `0f9c48f` (separate worktree; primary
   checkout untouched). Prerequisites WP-28 and WP-02 are Done. Not started.
 - Open at start: human confirmation of the 4,400 B cap for the shop's `de`/`en` locale body.
+- 2026-12-05 start: cap confirmed (Decisions). Worked in a separate worktree on branch `feat/wp-29-shop-locale-scope`,
+  rebased onto `origin/main` `36b9ab8`; primary checkout untouched. Committed and pushed for a PR on the human's request.
+- Tests first, observed failing on unchanged `main` (`73a7483`): `tests/unit/shop-locale-scope.test.ts` 11 failed / 2 passed;
+  `tests/e2e/shop-locale-payload.spec.ts` against the production server failed with `de` body 9,771 B > 4,400 B.
+- Change: `triage` and `stations.live` moved verbatim (text cut, no reformatting of other keys) from `i18n/locales/{de,en}.json`
+  to `i18n/scoped/triage.{de,en}.json` and `i18n/scoped/stations-live.{de,en}.json`, same key paths; merged content
+  round-trips equal to the original. The three pages use `useI18n({ useScope: 'local', messages })`. Global keys fall back to root.
+- Root-fallback warnings: a local composer inherits `missingWarn`/`fallbackWarn` from the root and ignores them as
+  `useI18n` options (installed vue-i18n 11.4.14 `createComposer`), so the first attempt still printed
+  `Not found …`/`Fall back to translate … with root locale` in dev (server log and browser console, stations page).
+  Fix: set `missingWarn = false` and `fallbackWarn = false` on the local composer. A key missing globally as well is still
+  reported by the root composer (from the code path; not separately tested). Dev recheck: no i18n warnings on
+  `/portal/triage` or `/portal/stations` in DE/EN. In production these warnings are compiled out.
+- `i18n-catalogues.test.ts` now checks global + scoped catalogues together (parity, empties, placeholders, static keys)
+  and fails on a key defined twice; `triage-i18n.test.ts` reads the scoped catalogues. No assertion was relaxed.
+- Production (`npm run build`, server on :3300): `/_i18n/<hash>/de/messages.json` body 9,771 → 4,183 B (`en` 8,800 B before;
+  global JSON 3,831 B after); Lighthouse transfer 10,023 → 4,435 B. `shop-locale-payload` + `triage` + `stations-state`
+  E2E: 48/48 passed (axe included). DE and EN render without raw keys; switching the language on `/portal/triage`
+  without reload changes the scoped text (Störungs-Triage → Fault triage).
+- `check-route-budget` (unchanged budgets) before → after: `/portal/triage*` 122.877 → 126.679 KB, `/portal/stations`
+  115.943 → 116.512 KB, `/shop/c/wallboxes` 122.166 → 122.158, product 124.655 → 124.647, cart 118.149 → 118.142 KB. All PASS.
+- `npm run check` (with `TRIAGE_DATABASE_URL` on a throwaway `triage_wp29_check` DB): exit 0. Unit 635, triage integration 79,
+  E2E 245 passed / 2 skipped (both production-only checks in dev: the new payload spec and `shop-prefetch` product page), budget PASS.
+- `npm run lighthouse:shop` (local Windows, 20 runs each; median ms before → after): listing 2,634 → 2,643, CCS 2,559 → 2,559,
+  product 2,632 → 2,633, cart 2,407 → 2,407. Both runs exit 1 on the listing/product 2,500 ms limit, as on unchanged code
+  locally; no local LCP change despite the smaller payload. Not a pass claim: Linux PR CI is authoritative and has not run.
+- Acceptance: all items met locally except the CI Lighthouse evidence and the human review.

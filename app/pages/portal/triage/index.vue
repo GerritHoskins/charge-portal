@@ -1,7 +1,15 @@
 <script setup lang="ts">
 import type { TicketState, TicketSummary } from '#shared/contracts/triage'
+import triageDe from '~~/i18n/scoped/triage.de.json'
+import triageEn from '~~/i18n/scoped/triage.en.json'
 
-const { t } = useI18n()
+// `triage.*` is not in the global locale the shop downloads (WP-29). Other keys fall back to the global scope;
+// a local scope inherits the root's warning switches and ignores them as options, so they are turned off here
+// (a key missing globally too is still reported by the root).
+const i18n = useI18n({ useScope: 'local', messages: { de: triageDe, en: triageEn } })
+i18n.missingWarn = false
+i18n.fallbackWarn = false
+const { t } = i18n
 const fmt = useFormatters()
 useHead({ title: () => t('triage.title') })
 
