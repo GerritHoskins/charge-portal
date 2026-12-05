@@ -12,6 +12,7 @@ Internal fault-triage service (NestJS + GraphQL + PostgreSQL). Only the Nuxt BFF
 | `ANTHROPIC_API_KEY` | no | unset | Enables the Claude draft provider. Unset or blank: deterministic rules provider only |
 | `TRIAGE_DRAFT_MODEL` | no | `claude-sonnet-5-5` | Model id used for drafts |
 | `TRIAGE_DRAFT_TIMEOUT_MS` | no | `15000` | Upper bound (100 to 120000) for one Claude call, retries included |
+| `TELEMETRY_INTERVAL_MS` | no | `5000` | Expected telemetry sample interval in ms (positive integer; an invalid value stops startup). A station is offline after 3 intervals without a sample, counted from receive time |
 
 ## Draft providers
 
