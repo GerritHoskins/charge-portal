@@ -3,7 +3,30 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 type Tree = { [key: string]: string | Tree }
-const load = (locale: string): Tree => JSON.parse(readFileSync(`i18n/locales/${locale}.json`, 'utf8'))
+
+// Global catalogue plus the scoped ones (WP-29: `i18n/scoped/<name>.<locale>.json`, loaded only by the
+// portal pages that use them). Together they are what a page can translate; a key defined twice fails.
+const merge = (target: Tree, source: Tree, path = ''): Tree => {
+  for (const [key, value] of Object.entries(source)) {
+    const existing = target[key]
+    if (typeof value === 'string' || existing === undefined) {
+      if (existing !== undefined) throw new Error(`${path}${key} is defined twice`)
+      target[key] = value
+    } else if (typeof existing === 'string') {
+      throw new Error(`${path}${key} is defined twice`)
+    } else {
+      merge(existing, value, `${path}${key}.`)
+    }
+  }
+  return target
+}
+const load = (locale: string): Tree =>
+  readdirSync('i18n/scoped')
+    .filter((file) => file.endsWith(`.${locale}.json`))
+    .reduce<Tree>(
+      (tree, file) => merge(tree, JSON.parse(readFileSync(join('i18n/scoped', file), 'utf8'))),
+      JSON.parse(readFileSync(`i18n/locales/${locale}.json`, 'utf8')),
+    )
 
 const flatten = (tree: Tree, prefix = ''): string[] =>
   Object.entries(tree).flatMap(([k, v]) => (typeof v === 'string' ? [prefix + k] : flatten(v, `${prefix}${k}.`)))

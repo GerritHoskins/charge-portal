@@ -12,7 +12,13 @@ import {
 } from '#shared/contracts/triage'
 
 type Tree = { [key: string]: string | Tree }
-const load = (locale: string): Tree => JSON.parse(readFileSync(`i18n/locales/${locale}.json`, 'utf8'))
+// WP-29: these namespaces live in scoped catalogues that only their portal pages load, not in the global locale.
+const SCOPED = ['triage', 'stations-live']
+const read = (path: string): Tree => JSON.parse(readFileSync(path, 'utf8'))
+const load = (locale: string): Tree => {
+  const [triage, live] = SCOPED.map((name) => read(`i18n/scoped/${name}.${locale}.json`))
+  return { triage: triage!.triage!, stations: { live: (live!.stations as Tree).live! } }
+}
 const lookup = (tree: Tree, path: string): unknown =>
   path.split('.').reduce<unknown>((node, part) => (node as Tree | undefined)?.[part], tree)
 
