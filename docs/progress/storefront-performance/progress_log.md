@@ -1,11 +1,12 @@
 # Storefront Performance Progress
 
 ## Status
-Current step: WP-29 in Review (merged to `main` via PR #11, `e8aa25d`; human acceptance not yet recorded). WP-30 Ready (2026-12-10).
-Completed steps: WP-00, WP-01, WP-02, WP-03, WP-04, WP-05, WP-06, WP-07, WP-08, WP-09, WP-10, WP-11, WP-12, WP-13, WP-14, WP-15, WP-16, WP-17, WP-18, WP-19, WP-20, WP-21, WP-22, WP-23, WP-24, WP-25, WP-25a, WP-25b, WP-25c, WP-25d, WP-26, WP-28
-Next step: human acceptance of WP-29; then WP-30 (diagnose the unfiltered listing's two-level simulated LCP, diagnosis only). WP-25 stays Done; WP-27 remains optional/deferred, not implemented or marked Done.
+Current step: None in progress; WP-29 Done (human accepted 2026-12-10). WP-30 Ready (2026-12-10).
+Completed steps: WP-00, WP-01, WP-02, WP-03, WP-04, WP-05, WP-06, WP-07, WP-08, WP-09, WP-10, WP-11, WP-12, WP-13, WP-14, WP-15, WP-16, WP-17, WP-18, WP-19, WP-20, WP-21, WP-22, WP-23, WP-24, WP-25, WP-25a, WP-25b, WP-25c, WP-25d, WP-26, WP-28, WP-29
+Next step: WP-30 (diagnose the unfiltered listing's two-level simulated LCP, diagnosis only). WP-25 stays Done; WP-27 remains optional/deferred, not implemented or marked Done.
 
 ## Decisions
+- 2026-12-10: Human accepted WP-29 (merged as PR #11, `e8aa25d`). The unfiltered listing's bimodal LCP (one `main` median of 2,562.4 ms > 2,500 ms) is recorded as a separate open issue for WP-30, not a WP-29 limitation waiver; no threshold, budget or Lighthouse-config change is made or implied.
 - 2026-12-05: Human confirmed the 4,400 B cap for the shop's production `de`/`en` locale body (`/_i18n/<hash>/<locale>/messages.json`) at the start of WP-29.
 - 2026-10-26: Human chose option 1 of the CCS listing LCP diagnosis (code-side: move `triage.*` and `stations.live.*` out of the global locale) and asked for WP-29 to be added. Compression of `/_i18n/**` (option 2) and a re-baselined CCS gate (option 3) were not chosen. The proposed 4,400 B cap on the shop's locale body is not yet confirmed.
 - 2026-10-26: Human accepted WP-28 (merged as PR #7, `1243c22`) with the shop Lighthouse CCS listing LCP failure recorded as a separate limitation that predates WP-28; the CCS A/B shows no WP-28 effect. The CCS LCP is a separate open issue; no threshold, budget or Lighthouse-config change is made or implied.
@@ -2048,7 +2049,7 @@ Notes: medians from `.lighthouseci/` (portal) and `.lighthouseci-shop/` (shop) r
   115.949 of 119.5 KB; all routes pass.
 - No product code, threshold, budget or config changed. Raw reports stayed in a session scratch directory (not in the repo).
 
-## WP-29 — Keep portal-only translations out of the shop locale (Review; 2026-12-05)
+## WP-29 — Keep portal-only translations out of the shop locale (Done; human accepted 2026-12-10)
 - Package `docs/instructions/storefront-performance/packages/WP-29-shop-locale-scope.md` added on
   branch `docs/wp-29-shop-locale-scope` from `origin/main` `0f9c48f` (separate worktree; primary
   checkout untouched). Prerequisites WP-28 and WP-02 are Done. Not started.
@@ -2086,7 +2087,7 @@ Notes: medians from `.lighthouseci/` (portal) and `.lighthouseci-shop/` (shop) r
   CI never uploaded the Lighthouse reports because `upload-artifact@v4` skips dot-folders; fixed by PR #12 (`8e79a57`).
   PR #12 runs `48523778455`/`48523757243` (product code as `e8aa25d`) passed: locale transfer 4,090 B on every shop
   route; CCS 2,476–2,498 ms; listing medians 2,432/2,426 ms (levels ~2,030 and ~2,430 ms); product 2,023–2,484; cart 1,715–2,118.
-  WP-29 stays in Review until the human records acceptance.
+  Human accepted WP-29 on 2026-12-10 (Decisions). WP-29 is Done.
 
 ## WP-30 — Diagnose the unfiltered listing's two-level simulated LCP (Ready; 2026-12-10)
 - Package `docs/instructions/storefront-performance/packages/WP-30-listing-lcp-diagnosis.md` added on branch
