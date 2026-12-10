@@ -1,9 +1,9 @@
 # Storefront Performance Progress
 
 ## Status
-Current step: None in progress; WP-29 Done (human accepted 2026-12-10). WP-30 Ready (2026-12-10).
+Current step: WP-30 Review (diagnosis complete 2026-12-10). WP-29 Done (human accepted 2026-12-10).
 Completed steps: WP-00, WP-01, WP-02, WP-03, WP-04, WP-05, WP-06, WP-07, WP-08, WP-09, WP-10, WP-11, WP-12, WP-13, WP-14, WP-15, WP-16, WP-17, WP-18, WP-19, WP-20, WP-21, WP-22, WP-23, WP-24, WP-25, WP-25a, WP-25b, WP-25c, WP-25d, WP-26, WP-28, WP-29
-Next step: WP-30 (diagnose the unfiltered listing's two-level simulated LCP, diagnosis only). WP-25 stays Done; WP-27 remains optional/deferred, not implemented or marked Done.
+Next step: human review of WP-30 and a decision on the proposed follow-up package (drop the four remaining shop prefetch hints). WP-25 stays Done; WP-27 remains optional/deferred, not implemented or marked Done.
 
 ## Decisions
 - 2026-12-10: Human accepted WP-29 (merged as PR #11, `e8aa25d`). The unfiltered listing's bimodal LCP (one `main` median of 2,562.4 ms > 2,500 ms) is recorded as a separate open issue for WP-30, not a WP-29 limitation waiver; no threshold, budget or Lighthouse-config change is made or implied.
@@ -2089,7 +2089,40 @@ Notes: medians from `.lighthouseci/` (portal) and `.lighthouseci-shop/` (shop) r
   route; CCS 2,476–2,498 ms; listing medians 2,432/2,426 ms (levels ~2,030 and ~2,430 ms); product 2,023–2,484; cart 1,715–2,118.
   Human accepted WP-29 on 2026-12-10 (Decisions). WP-29 is Done.
 
-## WP-30 — Diagnose the unfiltered listing's two-level simulated LCP (Ready; 2026-12-10)
+## WP-30 — Diagnose the unfiltered listing's two-level simulated LCP (Review; 2026-12-10)
 - Package `docs/instructions/storefront-performance/packages/WP-30-listing-lcp-diagnosis.md` added on branch
   `docs/wp-30-listing-lcp-diagnosis` from `origin/main` `8e79a57` at the human's request ("Draft WP-30").
   Prerequisites: WP-29 merged and PR #12 (CI report upload) merged. Not started; diagnosis only.
+- Started 2026-12-10 on branch `diag/wp-30-listing-lcp` (from `7e0254d`; product code as `main` `8e79a57`).
+- CI per-run listing LCP (ms; LHR JSON from `gh run download -n lighthouse-shop-reports`): `48523778455` 2028, 2029,
+  2432, 2435, 2520; `48523757243` 2194, 2291, 2426, 2433, 2547; `main` `48527927762` (`8e79a57`, passed) 2343, 2349,
+  2416, 2420, 2420; `48528709946` (PR #13) 2008, 2164, 2347, 2420, 2474. CCS 2411–2498 in all four.
+  Fast and slow runs alike: LCP element `wallbox-compact-11` card image (priority High), observed image request ends
+  by 446 ms, LCP breakdown TTFB ~458 / load delay 0–277 / simulated load time 1514–1636 / render delay 170–338.
+- CI separator (observational, 20 runs): Lantern keeps only network requests that start before the observed LCP.
+  The HTML carries four `rel="prefetch"` hints (`error-404`/`error-500` CSS, `Cgm7zKJI.js` = `csrf-token`
+  composable, `BmU5CKSH.js` = web-vitals chunk, which later also loads as a real script). In all 5 runs where these
+  four started after the observed LCP, LCP was 2008–2194 ms; in all 15 where they started before it, 2291–2547 ms.
+  The slow runs additionally include the 3rd card image (`wallbox-garage-22`, Low) and, in the slowest, the locale
+  `messages.json` fetch. CI stores no traces, so CI runs cannot be replayed.
+- Local captures (Windows, fresh production build, 10 listing + 5 CCS, all exit 0; output in the unstaged
+  `.lighthouseci-shop-wp30-diagnostics/`): offline `LanternLargestContentfulPaint` replay matches all 15 report LCPs
+  to < 0.5 ms. Listing 2559, 2635, 2785, 2788, 2632, 2782, 2634, 2788, 2784, 2629 (median 2782); CCS 2556–2711.
+  Locally the prefetch hints start at +14–82 ms, always before the observed LCP, so every local run is on the CI
+  "slow" side; the remaining local ~150 ms step comes from the `builds/meta` + two shared chunks starting before the
+  observed LCP. In every run the terminal simulated node is the locale `messages.json` fetch (LCP waits for it).
+- Mechanism: the simulator caps concurrent requests at 10 (`Simulator.js`, `DEFAULT_MAXIMUM_CONCURRENT_REQUESTS`).
+  Four extra graph requests push the later chunk/locale requests one simulated round (~150 ms) later.
+- Same-trace counterfactuals (devtools-log requests removed, Lantern replayed; local listing runs):
+  all four prefetch hints removed (real script loads kept): -73 to -150 ms per run, median 2782 → 2633 (CCS 2707 → 2558).
+  Only the two error CSS, only `Cgm7zKJI`, only `BmU5CKSH`, the JS pair, or any three of the four: no change
+  (≤ 2 ms). The effect is a threshold: all four must go.
+- Proposal (not implemented; a later package needs a human decision): stop emitting the four remaining prefetch
+  hints on shop routes (extend the WP-28 policy to the error-page CSS and the two shared chunks), so these requests
+  never compete inside the LCP window. Expected effect: one ~150 ms simulated round off the listing (and CCS)
+  LCP in every run where they currently start before the observed LCP, i.e. CI listing runs toward the
+  2008–2194 ms level. Caveats: evidence for CI is observational (no CI traces); because of the 10-request cap the
+  margin stays fragile, as any four new early requests restore the slow level; local absolute values stay above CI.
+- Acceptance: CI per-run LCPs recorded and fast/slow compared; replay reproduces all local report LCPs; separating
+  nodes named; one proposal with a same-trace counterfactual. No product, config, test or CI change;
+  `.wp30-capture.mjs` removed; local servers stopped. Ready for human review.
