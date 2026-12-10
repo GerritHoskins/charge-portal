@@ -3,7 +3,7 @@
 ## Status
 Current step: None in progress; WP-30 Done (human accepted 2026-12-10).
 Completed steps: WP-00, WP-01, WP-02, WP-03, WP-04, WP-05, WP-06, WP-07, WP-08, WP-09, WP-10, WP-11, WP-12, WP-13, WP-14, WP-15, WP-16, WP-17, WP-18, WP-19, WP-20, WP-21, WP-22, WP-23, WP-24, WP-25, WP-25a, WP-25b, WP-25c, WP-25d, WP-26, WP-28, WP-29, WP-30
-Next step: human decision on whether to add a follow-up package that drops the four remaining shop prefetch hints (WP-30 proposal); none is drafted yet. WP-25 stays Done; WP-27 remains optional/deferred, not implemented or marked Done.
+Next step: WP-31 (drop the four remaining shop prefetch hints) is Ready, drafted at the human's request; start it only on the human's go-ahead. WP-25 stays Done; WP-27 remains optional/deferred, not implemented or marked Done.
 
 ## Decisions
 - 2026-12-10: Human accepted WP-30 (diagnosis only; PR #14). The proposal to stop emitting the four remaining shop prefetch hints is recorded, not approved: a follow-up package needs a separate human decision. The unfiltered listing's LCP gate risk stays open; no threshold, budget or Lighthouse-config change is made or implied.
@@ -2128,3 +2128,8 @@ Notes: medians from `.lighthouseci/` (portal) and `.lighthouseci-shop/` (shop) r
   nodes named; one proposal with a same-trace counterfactual. No product, config, test or CI change;
   `.wp30-capture.mjs` removed; local servers stopped. Ready for human review.
 - Human accepted WP-30 on 2026-12-10 (Decisions). WP-30 is Done; the follow-up package is not yet decided.
+
+## WP-31 — Drop the four remaining prefetch hints from shop pages (Ready; 2026-12-10)
+- Package `docs/instructions/storefront-performance/packages/WP-31-shop-prefetch-hints.md` added on branch
+  `docs/wp-31-shop-prefetch-hints` at the human's request ("Draft it"), implementing the WP-30 proposal.
+  Prerequisites: WP-30 accepted (PR #14). Not started.
