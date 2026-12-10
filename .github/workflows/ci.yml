@@ -38,6 +38,8 @@ jobs:
         with:
           name: lighthouse-reports
           path: .lighthouseci
+          # upload-artifact v4 skips dot-folders by default; both report folders are dot-folders.
+          include-hidden-files: true
           if-no-files-found: ignore
       - run: npm run lighthouse:shop
       - uses: actions/upload-artifact@v4
@@ -45,4 +47,6 @@ jobs:
         with:
           name: lighthouse-shop-reports
           path: .lighthouseci-shop
+          # upload-artifact v4 skips dot-folders by default; both report folders are dot-folders.
+          include-hidden-files: true
           if-no-files-found: ignore
