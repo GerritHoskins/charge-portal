@@ -71,6 +71,7 @@ Unmet dependencies stay pending. Load only the selected package and prerequisite
 | 28 | [Do not prefetch chunks the shop never runs](WP-28-prefetch-budget.md) | 13, accepted 02 | model, human review | config + unit + E2E, measure |
 | 29 | [Keep portal-only translations out of the shop locale](WP-29-shop-locale-scope.md) | accepted 28, 02 | model, human review | i18n + unit + E2E, measure |
 | 30 | [Diagnose the unfiltered listing's two-level LCP](WP-30-listing-lcp-diagnosis.md) | merged 29, CI report upload (PR #12) | model, human review | diagnosis, measure |
+| 31 | [Drop the four remaining prefetch hints from shop pages](WP-31-shop-prefetch-hints.md) | accepted 30, 28 | model, human review | config + unit + E2E, measure |
 
 Human scope decision, 2026-10-18: WP-27 may be omitted as optional if its prerequisites
 are not clear at the final time-boxed WP-25 closeout. Execution status and the CI caveat
